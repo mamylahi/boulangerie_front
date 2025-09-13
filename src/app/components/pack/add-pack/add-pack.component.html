@@ -1,0 +1,467 @@
+<app-navbar></app-navbar>
+
+<!-- Container principal avec gradient de fond -->
+<div class="min-h-screen bg-gradient-to-br from-amber-50 via-orange-50 to-yellow-50">
+  <div class="mt-8 px-4">
+    <!-- Titre -->
+    <div class="text-center mb-8">
+      <h1 class="text-white text-3xl font-bold mb-4 bg-gradient-to-r from-amber-600 to-orange-600 p-6 rounded-2xl shadow-2xl inline-block">
+        <svg class="w-8 h-8 inline-block mr-3 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2 2v-5m16 0h-2M4 13h2m7-7v.01"></path>
+        </svg>
+        {{ isEditMode ? 'Modifier un pack' : 'Ajouter un pack' }}
+      </h1>
+      <p class="text-gray-600 text-lg">{{ isEditMode ? 'Modifiez les informations du pack' : 'Créez un nouveau pack de produits pour votre boulangerie' }}</p>
+    </div>
+
+    <!-- Indicateur de chargement -->
+    <div *ngIf="isLoading" class="text-center mb-4">
+      <div class="inline-flex items-center space-x-3 bg-white rounded-2xl px-6 py-4 shadow-lg border border-amber-200">
+        <div class="spinner-border text-warning" role="status">
+          <span class="visually-hidden">Chargement...</span>
+        </div>
+        <span class="text-gray-700">Traitement en cours...</span>
+      </div>
+    </div>
+
+    <!-- Formulaire -->
+    <form
+      [formGroup]="form"
+      (ngSubmit)="submitForm()"
+      [class.opacity-50]="isLoading"
+      class="bg-white bg-opacity-90 p-8 rounded-3xl shadow-xl max-w-6xl mx-auto border border-amber-100"
+    >
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Champ Nom -->
+        <div class="space-y-2">
+          <label for="nom" class="block text-sm font-semibold text-gray-700 mb-2 flex items-center">
+            <svg class="w-4 h-4 mr-2 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path>
+            </svg>
+            Nom du pack <span class="text-red-500">*</span>
+          </label>
+          <div class="relative">
+            <input
+              type="text"
+              formControlName="nom"
+              id="nom"
+              class="w-full px-4 py-4 text-gray-700 bg-gray-50 border-2 border-gray-200 rounded-xl shadow-sm transition-all duration-300 focus:bg-white focus:border-amber-400 focus:ring-4 focus:ring-amber-100 focus:outline-none hover:border-gray-300 placeholder-gray-400"
+              placeholder="Entrez le nom du pack"
+              [class.opacity-50]="isLoading"
+              [class.border-red-300]="isFieldInvalid('nom')"
+              [class.border-green-300]="nom.valid && nom.touched"
+            />
+          </div>
+          <div *ngIf="isFieldInvalid('nom')" class="text-sm text-red-600 mt-1 animate-fade-in">
+            {{ getFieldError('nom') }}
+          </div>
+        </div>
+
+        <!-- Champ Image (upload fichier) -->
+        <div class="space-y-2">
+          <label for="image" class="block text-sm font-semibold text-gray-700 mb-2 flex items-center">
+            <svg class="w-4 h-4 mr-2 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+            </svg>
+            Image du pack <span class="text-red-500">*</span>
+          </label>
+          <div class="relative">
+            <input
+              type="file"
+              id="image"
+              (change)="onFileSelected($event)"
+              accept="image/*"
+              class="w-full px-4 py-3 text-gray-700 bg-gray-50 border-2 border-gray-200 rounded-xl shadow-sm transition-all duration-300 focus:bg-white focus:border-amber-400 focus:ring-4 focus:ring-amber-100 focus:outline-none hover:border-gray-300"
+              [class.opacity-50]="isLoading"
+            />
+          </div>
+          <div *ngIf="isFieldInvalid('image')" class="text-sm text-red-600 mt-1 animate-fade-in">
+            {{ getFieldError('image') }}
+          </div>
+        </div>
+
+        <!-- Champ Prix -->
+        <div class="space-y-2">
+          <label for="prix" class="block text-sm font-semibold text-gray-700 mb-2 flex items-center">
+            <svg class="w-4 h-4 mr-2 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+            </svg>
+            Prix de vente <span class="text-red-500">*</span>
+          </label>
+          <div class="relative">
+            <input
+              type="number"
+              formControlName="prix"
+              id="prix"
+              step="0.01"
+              min="0"
+              class="w-full px-4 py-4 text-gray-700 bg-gray-50 border-2 border-gray-200 rounded-xl shadow-sm transition-all duration-300 focus:bg-white focus:border-amber-400 focus:ring-4 focus:ring-amber-100 focus:outline-none hover:border-gray-300 placeholder-gray-400"
+              placeholder="0.00"
+              [class.opacity-50]="isLoading"
+              [class.border-red-300]="isFieldInvalid('prix')"
+              [class.border-green-300]="prix.valid && prix.touched"
+            />
+            <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+              <span class="text-gray-500 mr-2">€</span>
+            </div>
+          </div>
+          <div *ngIf="isFieldInvalid('prix')" class="text-sm text-red-600 mt-1 animate-fade-in">
+            {{ getFieldError('prix') }}
+          </div>
+        </div>
+
+        <!-- Champ Prix Original -->
+        <div class="space-y-2">
+          <label for="prix_original" class="block text-sm font-semibold text-gray-700 mb-2 flex items-center">
+            <svg class="w-4 h-4 mr-2 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+            </svg>
+            Prix original <span class="text-red-500">*</span>
+          </label>
+          <div class="relative">
+            <input
+              type="number"
+              formControlName="prix_original"
+              id="prix_original"
+              step="0.01"
+              min="0"
+              class="w-full px-4 py-4 text-gray-700 bg-gray-50 border-2 border-gray-200 rounded-xl shadow-sm transition-all duration-300 focus:bg-white focus:border-amber-400 focus:ring-4 focus:ring-amber-100 focus:outline-none hover:border-gray-300 placeholder-gray-400"
+              placeholder="0.00"
+              [class.opacity-50]="isLoading"
+              [class.border-red-300]="isFieldInvalid('prix_original')"
+              [class.border-green-300]="prix_original.valid && prix_original.touched"
+            />
+            <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+              <span class="text-gray-500 mr-2">€</span>
+            </div>
+          </div>
+          <div *ngIf="isFieldInvalid('prix_original')" class="text-sm text-red-600 mt-1 animate-fade-in">
+            {{ getFieldError('prix_original') }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Champ Description -->
+      <div class="space-y-2 mt-6">
+        <label for="description" class="block text-sm font-semibold text-gray-700 mb-2 flex items-center">
+          <svg class="w-4 h-4 mr-2 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"></path>
+          </svg>
+          Description
+        </label>
+        <div class="relative">
+          <textarea
+            formControlName="description"
+            id="description"
+            rows="4"
+            class="w-full px-4 py-4 text-gray-700 bg-gray-50 border-2 border-gray-200 rounded-xl shadow-sm transition-all duration-300 focus:bg-white focus:border-amber-400 focus:ring-4 focus:ring-amber-100 focus:outline-none hover:border-gray-300 placeholder-gray-400 resize-vertical"
+            placeholder="Décrivez le pack (optionnel)"
+            [class.opacity-50]="isLoading"
+          ></textarea>
+        </div>
+      </div>
+
+      <!-- Section Produits -->
+      <div class="mt-8 bg-gray-50 rounded-xl p-6 border border-amber-100">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-lg font-semibold text-gray-700 flex items-center">
+            <svg class="w-5 h-5 mr-2 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+            </svg>
+            Produits du pack
+          </h3>
+          <button
+            type="button"
+            (click)="ajouterProduit()"
+            class="inline-flex items-center px-4 py-2 bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-medium rounded-lg shadow-sm transition-all duration-300 transform hover:scale-105"
+            [disabled]="isLoading || isLoadingProduits"
+          >
+            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+            </svg>
+            Ajouter un produit
+          </button>
+        </div>
+
+        <!-- Liste des produits sélectionnés -->
+        <div formArrayName="produits" class="space-y-4">
+          <div
+            *ngFor="let produitForm of produitsFormArray.controls; let i = index"
+            [formGroupName]="i"
+            class="bg-white rounded-lg p-4 shadow-sm border border-gray-200"
+          >
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+              <!-- Sélection du produit -->
+              <div class="space-y-2">
+                <label class="block text-sm font-medium text-gray-700">
+                  Produit <span class="text-red-500">*</span>
+                </label>
+                <select
+                  formControlName="id"
+                  class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
+                  [class.border-red-300]="produitForm.get('id')?.invalid && (produitForm.get('id')?.touched || submitAttempted)"
+                >
+                  <option value="">Sélectionnez un produit</option>
+                  <option
+                    *ngFor="let produit of getProduitsDisponiblesPourSelection(i)"
+                    [value]="produit.id"
+                  >
+                    {{ produit.nom }} - {{ produit.prix | currency:'EUR':'symbol':'1.2-2' }}
+                  </option>
+                </select>
+                <div
+                  *ngIf="produitForm.get('id')?.invalid && (produitForm.get('id')?.touched || submitAttempted)"
+                  class="text-sm text-red-600"
+                >
+                  Veuillez sélectionner un produit
+                </div>
+              </div>
+
+              <!-- Quantité -->
+              <div class="space-y-2">
+                <label class="block text-sm font-medium text-gray-700">
+                  Quantité <span class="text-red-500">*</span>
+                </label>
+                <input
+                  type="number"
+                  formControlName="quantite"
+                  min="1"
+                  max="999"
+                  class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
+                  [class.border-red-300]="produitForm.get('quantite')?.invalid && (produitForm.get('quantite')?.touched || submitAttempted)"
+                />
+                <div
+                  *ngIf="produitForm.get('quantite')?.invalid && (produitForm.get('quantite')?.touched || submitAttempted)"
+                  class="text-sm text-red-600"
+                >
+                  La quantité doit être entre 1 et 999
+                </div>
+              </div>
+
+              <!-- Prix unitaire (lecture seule) -->
+              <div class="space-y-2">
+                <label class="block text-sm font-medium text-gray-700">Prix unitaire</label>
+                <div class="px-3 py-2 bg-gray-100 border border-gray-300 rounded-lg text-gray-600">
+                  {{ getPrixProduit(produitForm.get('id')?.value) | currency:'EUR':'symbol':'1.2-2' }}
+                </div>
+              </div>
+
+              <!-- Actions -->
+              <div class="flex justify-end">
+                <button
+                  type="button"
+                  (click)="supprimerProduit(i)"
+                  class="inline-flex items-center px-3 py-2 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white font-medium rounded-lg shadow-sm transition-all duration-300"
+                  [disabled]="isLoading"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Prix total pour ce produit -->
+            <div *ngIf="produitForm.get('id')?.value && produitForm.get('quantite')?.value" class="mt-3 pt-3 border-t border-gray-200">
+              <div class="text-right text-sm text-gray-600">
+                Sous-total:
+                <span class="font-semibold text-green-600">
+                  {{ (getPrixProduit(produitForm.get('id')?.value) * produitForm.get('quantite')?.value) | currency:'EUR':'symbol':'1.2-2' }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Message si aucun produit -->
+        <div *ngIf="produitsFormArray.length === 0" class="text-center py-8 text-gray-500">
+          <svg class="mx-auto h-12 w-12 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2M4 13h2m13-8-4 4-4-4m-5 4L8 9l4-4"></path>
+          </svg>
+          <p>Aucun produit ajouté au pack</p>
+          <p class="text-sm">Cliquez sur "Ajouter un produit" pour commencer</p>
+        </div>
+
+        <!-- Récapitulatif des produits -->
+        <div *ngIf="produitsFormArray.length > 0" class="mt-6 bg-blue-50 rounded-lg p-4 border border-blue-200">
+          <h4 class="font-semibold text-blue-900 mb-2">Récapitulatif des produits</h4>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+            <div class="text-center">
+              <div class="text-2xl font-bold text-blue-600">{{ produitsFormArray.length }}</div>
+              <div class="text-blue-700">Produit(s) différent(s)</div>
+            </div>
+            <div class="text-center">
+              <div class="text-2xl font-bold text-blue-600">
+                {{ getQuantiteTotaleFormArray() }}
+              </div>
+              <div class="text-blue-700">Quantité totale</div>
+            </div>
+            <div class="text-center">
+              <div class="text-2xl font-bold text-green-600">
+                {{ getPrixTotalProduits() | currency:'EUR':'symbol':'1.2-2' }}
+              </div>
+              <div class="text-blue-700">Valeur des produits</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Prévisualisation des calculs -->
+      <div *ngIf="prix.value && prix_original.value" class="bg-gray-50 rounded-xl p-6 mt-6 border border-amber-100">
+        <h3 class="text-lg font-semibold text-gray-700 mb-4">Prévisualisation du pack</h3>
+
+        <!-- Alerte si le prix de vente est supérieur au prix original -->
+        <div *ngIf="hasGlobalErrors()" class="mb-4 p-4 bg-red-100 border border-red-400 text-red-700 rounded-lg">
+          <div class="flex items-center">
+            <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path>
+            </svg>
+            <strong>Attention:</strong> Le prix de vente ne peut pas être supérieur au prix original.
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div class="text-center p-4 bg-white rounded-lg shadow">
+            <div class="text-2xl font-bold text-green-600">{{ prix.value | currency:'EUR':'symbol':'1.2-2' }}</div>
+            <div class="text-sm text-gray-600">Prix de vente</div>
+          </div>
+          <div class="text-center p-4 bg-white rounded-lg shadow">
+            <div class="text-2xl font-bold text-gray-500 line-through">{{ prix_original.value | currency:'EUR':'symbol':'1.2-2' }}</div>
+            <div class="text-sm text-gray-600">Prix original</div>
+          </div>
+          <div class="text-center p-4 bg-white rounded-lg shadow">
+            <div class="text-2xl font-bold" [class.text-red-600]="getReduction() > 0" [class.text-gray-400]="getReduction() === 0">
+              {{ getReduction() > 0 ? '-' + getReductionPercentage() + '%' : 'Aucune réduction' }}
+            </div>
+            <div class="text-sm text-gray-600">Réduction</div>
+            <div *ngIf="getReduction() > 0" class="text-xs text-green-600 mt-1">
+              Économie: {{ getReduction() | currency:'EUR':'symbol':'1.2-2' }}
+            </div>
+          </div>
+          <div class="text-center p-4 bg-white rounded-lg shadow">
+            <div class="text-2xl font-bold text-blue-600">{{ getPrixTotalProduits() | currency:'EUR':'symbol':'1.2-2' }}</div>
+            <div class="text-sm text-gray-600">Valeur des produits</div>
+            <div class="text-xs text-gray-500 mt-1">
+              {{ produitsFormArray.length }} produit(s)
+            </div>
+          </div>
+        </div>
+
+        <!-- Comparaison prix pack vs prix produits individuels -->
+        <div *ngIf="getPrixTotalProduits() > 0 && prix.value" class="mt-4 p-4 bg-white rounded-lg">
+          <div class="flex justify-between items-center">
+            <span class="text-sm text-gray-600">Économie par rapport aux produits individuels:</span>
+            <span
+              class="font-semibold text-lg"
+              [class.text-green-600]="getPrixTotalProduits() > prix.value"
+              [class.text-red-600]="getPrixTotalProduits() < prix.value"
+              [class.text-gray-600]="getPrixTotalProduits() === prix.value"
+            >
+              {{ (getPrixTotalProduits() - prix.value) | currency:'EUR':'symbol':'1.2-2' }}
+            </span>
+          </div>
+          <div class="text-xs text-gray-500 mt-1">
+            <span *ngIf="getPrixTotalProduits() > prix.value">✓ Les clients économisent en achetant le pack</span>
+            <span *ngIf="getPrixTotalProduits() < prix.value">⚠ Le pack coûte plus cher que les produits individuels</span>
+            <span *ngIf="getPrixTotalProduits() === prix.value">= Même prix que les produits individuels</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Prévisualisation de l'image -->
+      <div *ngIf="imagePreview" class="bg-gray-50 rounded-xl p-6 mt-6 border border-amber-100">
+        <h3 class="text-lg font-semibold text-gray-700 mb-4">Aperçu de l'image</h3>
+        <div class="flex justify-center">
+          <div class="w-64 h-48 bg-white rounded-lg shadow overflow-hidden">
+            <img
+              [src]="imagePreview"
+              alt="Aperçu du pack"
+              class="w-full h-full object-cover"
+            >
+          </div>
+        </div>
+      </div>
+
+      <!-- Messages de validation globaux -->
+      <div *ngIf="submitAttempted && !isFormValid()" class="mt-6 p-4 bg-red-100 border border-red-400 text-red-700 rounded-lg">
+        <div class="flex items-center mb-2">
+          <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path>
+          </svg>
+          <strong>Veuillez corriger les erreurs suivantes:</strong>
+        </div>
+        <ul class="list-disc list-inside space-y-1 text-sm">
+          <li *ngIf="!nom.valid">Le nom du pack est requis (minimum 3 caractères)</li>
+          <li *ngIf="!prix.valid">Le prix de vente est requis et doit être supérieur à 0</li>
+          <li *ngIf="!prix_original.valid">Le prix original est requis et doit être supérieur à 0</li>
+          <li *ngIf="!image.valid && !isEditMode">Une image est requise</li>
+          <li *ngIf="hasGlobalErrors()">Le prix de vente ne peut pas être supérieur au prix original</li>
+          <li *ngIf="!isEditMode && !imageFile">Veuillez sélectionner une image</li>
+        </ul>
+      </div>
+
+      <!-- Boutons -->
+      <div class="flex flex-wrap justify-center items-center gap-4 mt-8 pt-6 border-t border-gray-200">
+        <button
+          type="submit"
+          class="inline-flex items-center px-8 py-4 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-semibold rounded-xl shadow-lg transition-all duration-300 transform hover:scale-105 hover:shadow-xl focus:outline-none focus:ring-4 focus:ring-amber-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+          [disabled]="isLoading || !isFormValid()"
+        >
+          <span *ngIf="isLoading" class="inline-block w-4 h-4 mr-3 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+          <svg *ngIf="!isLoading" class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+          </svg>
+          {{ isEditMode ? 'Modifier le pack' : 'Créer le pack' }}
+        </button>
+
+        <button
+          type="button"
+          class="inline-flex items-center px-8 py-4 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-semibold rounded-xl shadow-lg transition-all duration-300 transform hover:scale-105 hover:shadow-xl focus:outline-none focus:ring-4 focus:ring-blue-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+          (click)="resetForm()"
+          [disabled]="isLoading"
+          *ngIf="!isEditMode"
+        >
+          <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+          </svg>
+          Réinitialiser
+        </button>
+
+        <button
+          type="button"
+          class="inline-flex items-center px-8 py-4 bg-gradient-to-r from-gray-500 to-gray-600 hover:from-gray-600 hover:to-gray-700 text-white font-semibold rounded-xl shadow-lg transition-all duration-300 transform hover:scale-105 hover:shadow-xl focus:outline-none focus:ring-4 focus:ring-gray-300 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+          (click)="cancel()"
+          [disabled]="isLoading"
+        >
+          <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+          </svg>
+          Retour
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<style>
+  .animate-fade-in {
+    animation: fadeIn 0.3s ease-in-out;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .spinner-border {
+    display: inline-block;
+    width: 1.5rem;
+    height: 1.5rem;
+    vertical-align: text-bottom;
+    border: 0.2em solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: spinner-border 0.75s linear infinite;
+  }
+  @keyframes spinner-border {
+    to { transform: rotate(360deg); }
+  }
+</style>

@@ -1,0 +1,651 @@
+<app-navbar></app-navbar>
+<div class="chat-container h-screen flex bg-gray-100">
+
+  <!-- Sidebar des conversations -->
+  <div class="sidebar" [class.hidden]="!showSidebar" class="w-80 bg-white border-r border-gray-200 flex flex-col">
+
+    <!-- Header sidebar -->
+    <div class="p-4 border-b border-gray-200 bg-[#f29211]  text-white">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-lg font-semibold">Chat IA Assistant</h2>
+        <button (click)="toggleSidebar()" class="text-white hover:text-gray-300">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Nouvelle conversation -->
+      <button
+        (click)="createNewConversation()"
+        class="w-full bg-white hover:bg-yellow-600 text-[#0c1222] font-medium py-2 px-4 rounded-lg transition-colors"
+      >
+        + Nouvelle conversation
+      </button>
+    </div>
+
+    <!-- Recherche conversations -->
+    <div class="p-3 border-b border-gray-200">
+      <input
+        type="text"
+        [(ngModel)]="searchTerm"
+        placeholder="Rechercher une conversation..."
+        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-yellow-400 text-sm"
+      />
+    </div>
+
+    <!-- Liste des conversations -->
+    <div class="flex-1 overflow-y-auto">
+      <div
+        *ngFor="let conversation of searchConversations()"
+        (click)="selectConversation(conversation)"
+        class="p-3 border-b border-gray-100 cursor-pointer hover:bg-gray-50 transition-colors"
+        [class.bg-yellow-50]="activeConversation?.id === conversation.id"
+        [class.border-l-4]="activeConversation?.id === conversation.id"
+        [class.border-yellow-400]="activeConversation?.id === conversation.id"
+      >
+        <div class="flex justify-between items-start">
+          <div class="flex-1 min-w-0">
+            <h3 class="font-medium text-gray-900 truncate">{{ conversation.title }}</h3>
+            <p class="text-sm text-gray-500 truncate mt-1">{{ getConversationPreview(conversation) }}</p>
+            <p class="text-xs text-gray-400 mt-1">
+              {{ conversation.updated_at | date:'dd/MM/yyyy HH:mm' }}
+            </p>
+          </div>
+
+          <!-- Actions conversation -->
+          <div class="flex space-x-1 ml-2">
+            <button
+              (click)="exportConversation(conversation); $event.stopPropagation()"
+              class="text-gray-400 hover:text-blue-500 p-1"
+              title="Exporter"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+              </svg>
+            </button>
+            <button
+              (click)="archiveConversation(conversation); $event.stopPropagation()"
+              class="text-gray-400 hover:text-orange-500 p-1"
+              title="Archiver"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8l4-4m6 0l4 4m-1 12H6a2 2 0 01-2-2V6a2 2 0 012-2h12a2 2 0 012 2v12a2 2 0 01-2 2z"></path>
+              </svg>
+            </button>
+            <button
+              (click)="deleteConversation(conversation); $event.stopPropagation()"
+              class="text-gray-400 hover:text-red-500 p-1"
+              title="Supprimer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Statut conversation -->
+        <div class="mt-2">
+          <span
+            class="inline-block px-2 py-1 text-xs rounded-full"
+            [class.bg-green-100]="conversation.status === 'active'"
+            [class.text-green-800]="conversation.status === 'active'"
+            [class.bg-gray-100]="conversation.status === 'archived'"
+            [class.text-gray-800]="conversation.status === 'archived'"
+          >
+            {{ conversation.status === 'active' ? 'Active' : 'Archivée' }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Message si aucune conversation -->
+      <div *ngIf="conversations.length === 0" class="p-4 text-center text-gray-500">
+        <svg class="w-12 h-12 mx-auto mb-3 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+        </svg>
+        <p>Aucune conversation</p>
+        <p class="text-sm">Créez votre première conversation</p>
+      </div>
+    </div>
+
+    <!-- Actions rapides -->
+    <div class="p-3 border-t border-gray-200 bg-gray-50">
+      <p class="text-xs font-medium text-gray-600 mb-2">Actions rapides</p>
+      <div class="grid grid-cols-2 gap-2">
+        <button
+          *ngFor="let action of quickActions"
+          (click)="executeQuickAction(action.command)"
+          class="text-xs p-2 bg-white border border-gray-200 rounded hover:bg-gray-50 transition-colors text-center"
+        >
+          <div>{{ action.icon }}</div>
+          <div class="mt-1">{{ action.label }}</div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Zone de chat principale -->
+  <div class="flex-1 flex flex-col">
+
+    <!-- Header chat -->
+    <div class="bg-white border-b border-gray-200 p-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+          <!-- Toggle sidebar mobile -->
+          <button
+            *ngIf="!showSidebar"
+            (click)="toggleSidebar()"
+            class="lg:hidden text-gray-500 hover:text-gray-700"
+          >
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+            </svg>
+          </button>
+
+          <div class="flex items-center space-x-2">
+            <div class="w-8 h-8 bg-yellow-500 rounded-full flex items-center justify-center">
+              <span class="text-[#0c1222] font-bold text-sm">IA</span>
+            </div>
+            <div>
+              <h1 class="font-semibold text-gray-900">
+                {{ activeConversation?.title || 'Assistant IA' }}
+              </h1>
+              <p class="text-sm text-gray-500" *ngIf="isTyping">
+                L'assistant est en train d'écrire...
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center space-x-2">
+          <!-- Bouton aide -->
+          <button
+            (click)="toggleHelp()"
+            class="p-2 text-gray-500 hover:text-gray-700 rounded-lg hover:bg-gray-100"
+            title="Aide"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+          </button>
+
+          <!-- Bouton clear -->
+          <button
+            (click)="clearAllMessages()"
+            class="p-2 text-gray-500 hover:text-red-500 rounded-lg hover:bg-gray-100"
+            title="Effacer les messages"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Messages -->
+    <div
+      #messagesContainer
+      class="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50"
+    >
+      <!-- Message d'accueil -->
+      <div *ngIf="messages.length === 0" class="text-center py-8">
+        <div class="w-16 h-16 bg-yellow-500 rounded-full flex items-center justify-center mx-auto mb-4">
+          <span class="text-[#0c1222] font-bold text-xl">IA</span>
+        </div>
+        <h3 class="text-lg font-semibold text-gray-900 mb-2">Bonjour ! Je suis votre assistant IA</h3>
+        <p class="text-gray-600 mb-4">Je peux vous aider à gérer votre boutique. Que puis-je faire pour vous ?</p>
+
+        <!-- Suggestions -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 max-w-md mx-auto">
+          <button
+            *ngFor="let suggestion of suggestions.slice(0, 4)"
+            (click)="sendSuggestion(suggestion)"
+            class="p-3 bg-white border border-gray-200 rounded-lg hover:border-yellow-400 hover:bg-yellow-50 transition-colors text-left"
+          >
+            {{ suggestion }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Messages de conversation -->
+      <div *ngFor="let message of messages" class="flex" [class.justify-end]="isUserMessage(message)">
+        <div
+          class="max-w-xs lg:max-w-md xl:max-w-lg px-4 py-2 rounded-lg"
+          [class.bg-yellow-500]="isUserMessage(message)"
+          [class.text-[#0c1222]]="isUserMessage(message)"
+          [class.bg-white]="isAssistantMessage(message)"
+          [class.text-gray-800]="isAssistantMessage(message)"
+          [class.bg-blue-100]="isSystemMessage(message)"
+          [class.text-blue-800]="isSystemMessage(message)"
+          [class.border]="isAssistantMessage(message)"
+          [class.border-gray-200]="isAssistantMessage(message)"
+        >
+          <!-- Avatar et nom -->
+          <div class="flex items-center mb-1" *ngIf="!isUserMessage(message)">
+            <div class="w-6 h-6 bg-yellow-500 rounded-full flex items-center justify-center mr-2">
+              <span class="text-[#0c1222] font-bold text-xs">IA</span>
+            </div>
+            <span class="text-xs font-medium">
+              {{ isSystemMessage(message) ? 'Système' : 'Assistant' }}
+            </span>
+          </div>
+
+          <!-- Contenu du message -->
+          <div
+            [innerHTML]="formatMessageContent(message.content)"
+            class="whitespace-pre-wrap leading-relaxed"
+          ></div>
+
+          <!-- Heure -->
+          <div class="text-xs mt-1 opacity-70">
+            {{ getMessageTime(message) }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Indicateur de frappe -->
+      <div *ngIf="isTyping" class="flex">
+        <div class="bg-white border border-gray-200 px-4 py-2 rounded-lg">
+          <div class="flex items-center space-x-1">
+            <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
+            <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0.1s"></div>
+            <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Zone de saisie -->
+    <div class="bg-white border-t border-gray-200 p-4">
+      <form [formGroup]="messageForm" (ngSubmit)="sendMessage()" class="flex space-x-3">
+        <div class="flex-1">
+          <textarea
+            #messageInput
+            formControlName="message"
+            (keydown)="onKeyDown($event)"
+            placeholder="Tapez votre message... (Entrée pour envoyer, Shift+Entrée pour nouvelle ligne)"
+            rows="1"
+            class="w-full px-4 py-2 border border-gray-300 rounded-lg resize-none focus:outline-none focus:border-yellow-400 focus:ring-2 focus:ring-yellow-200"
+            [class.border-red-300]="messageForm.get('message')?.invalid && messageForm.get('message')?.touched"
+          ></textarea>
+
+          <!-- Erreur validation -->
+          <div *ngIf="messageForm.get('message')?.invalid && messageForm.get('message')?.touched"
+               class="text-red-500 text-sm mt-1">
+            Le message est requis et ne doit pas dépasser 2000 caractères.
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          [disabled]="!messageForm.valid || isLoading"
+          class="bg-yellow-500 hover:bg-yellow-600 disabled:bg-gray-300 disabled:cursor-not-allowed text-[#0c1222] font-medium px-6 py-2 rounded-lg transition-colors flex items-center space-x-2"
+        >
+          <span *ngIf="isLoading" class="w-4 h-4 border-2 border-[#0c1222] border-t-transparent rounded-full animate-spin"></span>
+          <svg *ngIf="!isLoading" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+          </svg>
+          <span class="hidden sm:inline">{{ isLoading ? 'Envoi...' : 'Envoyer' }}</span>
+        </button>
+      </form>
+
+      <!-- Suggestions rapides -->
+      <div *ngIf="suggestions.length > 0" class="mt-3">
+        <div class="flex flex-wrap gap-2">
+          <button
+            *ngFor="let suggestion of suggestions.slice(0, 3)"
+            (click)="sendSuggestion(suggestion)"
+            class="text-sm px-3 py-1 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-full transition-colors"
+          >
+            {{ suggestion }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Panel d'aide -->
+  <div
+    *ngIf="showHelp"
+    class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
+    (click)="showHelp = false"
+  >
+    <div
+      class="bg-white rounded-lg p-6 max-w-2xl max-h-[80vh] overflow-y-auto m-4"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-xl font-semibold">Aide - Assistant IA</h3>
+        <button (click)="showHelp = false" class="text-gray-500 hover:text-gray-700">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div *ngIf="help">
+        <!-- Commandes -->
+        <div class="mb-6">
+          <h4 class="font-semibold mb-3">Commandes disponibles</h4>
+          <div class="space-y-2">
+            <div *ngFor="let command of help.commands" class="p-3 bg-gray-50 rounded">
+              <code class="text-sm font-mono text-blue-600">{{ command.command }}</code>
+              <p class="text-sm text-gray-600 mt-1">{{ command.description }}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Exemples -->
+        <div class="mb-6">
+          <h4 class="font-semibold mb-3">Exemples d'utilisation</h4>
+          <div class="space-y-1">
+            <div *ngFor="let example of help.examples" class="text-sm text-gray-600">
+              • {{ example }}
+            </div>
+          </div>
+        </div>
+
+        <!-- Conseils -->
+        <div>
+          <h4 class="font-semibold mb-3">Conseils</h4>
+          <div class="space-y-1">
+            <div *ngFor="let tip of help.tips" class="text-sm text-gray-600">
+              💡 {{ tip }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-6 text-center">
+        <button
+          (click)="showHelp = false"
+          class="bg-yellow-500 hover:bg-yellow-600 text-[#0c1222] font-medium px-6 py-2 rounded-lg"
+        >
+          Fermer
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Styles CSS personnalisés -->
+<style>
+  .chat-container {
+    height: calc(100vh - 64px); /* Ajuster selon votre navbar */
+  }
+
+  @media (max-width: 1024px) {
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100vh;
+      z-index: 40;
+      transform: translateX(-100%);
+      transition: transform 0.3s ease-in-out;
+    }
+
+    .sidebar:not(.hidden) {
+      transform: translateX(0);
+    }
+  }
+
+  /* Animation des messages */
+  .message-enter {
+    opacity: 0;
+    transform: translateY(10px);
+    animation: messageSlideIn 0.3s ease-out forwards;
+  }
+
+  @keyframes messageSlideIn {
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Scrollbar personnalisée */
+  .overflow-y-auto::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .overflow-y-auto::-webkit-scrollbar-track {
+    background: #f1f1f1;
+  }
+
+  .overflow-y-auto::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 3px;
+  }
+
+  .overflow-y-auto::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+  }
+
+  /* Animation de frappe */
+  .typing-indicator {
+    display: flex;
+    align-items: center;
+    padding: 8px 12px;
+    background: white;
+    border-radius: 18px;
+    border: 1px solid #e5e7eb;
+  }
+
+  .typing-indicator .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: #9ca3af;
+    animation: typing 1.4s infinite ease-in-out;
+  }
+
+  .typing-indicator .dot:nth-child(1) { animation-delay: -0.32s; }
+  .typing-indicator .dot:nth-child(2) { animation-delay: -0.16s; }
+
+  @keyframes typing {
+    0%, 80%, 100% {
+      transform: scale(0.8);
+      opacity: 0.5;
+    }
+    40% {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+
+  /* Responsive design */
+  @media (max-width: 640px) {
+    .chat-container {
+      height: 100vh;
+    }
+
+    .sidebar {
+      width: 100vw;
+    }
+
+    .quick-actions {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .message-input {
+      font-size: 16px; /* Évite le zoom sur iOS */
+    }
+  }
+
+  /* Dark mode support (optionnel) */
+  @media (prefers-color-scheme: dark) {
+    .chat-container {
+      background-color: #1f2937;
+    }
+
+    .sidebar {
+      background-color: #374151;
+      border-color: #4b5563;
+    }
+
+    .message-assistant {
+      background-color: #374151;
+      color: #f9fafb;
+      border-color: #4b5563;
+    }
+
+    .message-input {
+      background-color: #374151;
+      border-color: #4b5563;
+      color: #f9fafb;
+    }
+  }
+
+  /* Animations personnalisées */
+  .fade-in {
+    animation: fadeIn 0.3s ease-in-out;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .slide-up {
+    animation: slideUp 0.3s ease-out;
+  }
+
+  @keyframes slideUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Focus states améliorés */
+  .focus-ring:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.3);
+  }
+
+  /* Loading spinner */
+  .spinner {
+  linear-gradient(135deg, #f59e0b, #ea580c)
+    border-radius: 50%;
+    width: 16px;
+    height: 16px;
+    animation: spin 1s linear infinite;
+  }
+
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  /* Message styling */
+  .message-content {
+    word-wrap: break-word;
+    word-break: break-word;
+  }
+
+  .message-content code {
+    background-color: rgba(0, 0, 0, 0.1);
+    padding: 2px 4px;
+    border-radius: 3px;
+    font-family: 'Courier New', monospace;
+    font-size: 0.9em;
+  }
+
+  .message-content pre {
+    background-color: rgba(0, 0, 0, 0.1);
+    padding: 8px;
+    border-radius: 6px;
+    overflow-x: auto;
+    margin: 8px 0;
+  }
+
+  /* Quick actions grid */
+  .quick-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 8px;
+  }
+
+  /* Conversation list styling */
+  .conversation-item {
+    transition: all 0.2s ease-in-out;
+  }
+
+  .conversation-item:hover {
+    transform: translateX(2px);
+  }
+
+  .conversation-item.active {
+    background: linear-gradient(90deg, #fef3c7 0%, #ffffff 100%);
+  }
+
+  /* Sidebar toggle animation */
+  .sidebar-toggle {
+    transition: transform 0.3s ease-in-out;
+  }
+
+  .sidebar-hidden .sidebar-toggle {
+    transform: rotate(180deg);
+  }
+
+  /* Message animations */
+  .message-enter-animation {
+    animation: messageEnter 0.4s ease-out;
+  }
+
+  @keyframes messageEnter {
+    0% {
+      opacity: 0;
+      transform: translateY(20px) scale(0.95);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  /* Floating action button pour mobile */
+  @media (max-width: 768px) {
+    .floating-new-chat {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 30;
+      border-radius: 50%;
+      width: 56px;
+      height: 56px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+  }
+
+  /* Accessibility improvements */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+
+  /* Reduced motion support */
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>

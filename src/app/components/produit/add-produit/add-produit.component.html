@@ -1,0 +1,317 @@
+<app-navbar></app-navbar>
+
+<!-- Container principal avec gradient de fond -->
+<div class="min-h-screen bg-gradient-to-br from-amber-50 via-orange-50 to-yellow-50">
+  <div class="pt-8 px-4 pb-12">
+
+    <!-- En-tête modernisé -->
+    <div class="text-center mb-8">
+      <h1 class="text-white text-3xl font-bold mb-4 bg-gradient-to-r from-amber-600 to-orange-600 p-6 rounded-2xl shadow-2xl inline-block">
+        <svg class="w-8 h-8 inline-block mr-3 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+        </svg>
+        {{ isEditMode ? 'Modifier un produit' : 'Ajouter un produit' }}
+      </h1>
+      <p class="text-gray-600 text-lg">{{ isEditMode ? 'Modifiez les informations du produit' : 'Ajoutez un nouveau produit à votre catalogue de boulangerie' }}</p>
+    </div>
+
+    <!-- Indicateur de chargement global -->
+    <div *ngIf="isLoading" class="text-center mb-8">
+      <div class="inline-flex items-center space-x-3 bg-white rounded-2xl px-6 py-4 shadow-lg border border-amber-200">
+        <div class="animate-spin rounded-full h-6 w-6 border-3 border-amber-500 border-t-transparent"></div>
+        <span class="text-gray-700 font-medium">{{ isEditMode ? 'Modification en cours...' : 'Création en cours...' }}</span>
+      </div>
+    </div>
+
+    <!-- Formulaire principal -->
+    <div class="max-w-6xl mx-auto">
+      <div class="bg-white rounded-2xl shadow-2xl border border-amber-100 overflow-hidden" [class.opacity-50]="isLoading">
+
+        <!-- En-tête du formulaire -->
+        <div class="bg-gradient-to-r from-amber-500 to-orange-500 p-6">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+              <div class="w-12 h-12 bg-white bg-opacity-20 rounded-xl flex items-center justify-center">
+                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                </svg>
+              </div>
+              <div>
+                <h2 class="text-xl font-bold text-white">Informations Produit</h2>
+                <p class="text-amber-100 text-sm">Remplissez tous les champs pour votre produit de boulangerie</p>
+              </div>
+            </div>
+
+            <!-- Indicateur de mode -->
+            <div class="bg-white bg-opacity-20 px-4 py-2 rounded-full">
+              <span class="text-white text-sm font-medium">
+                {{ isEditMode ? 'Mode Édition' : 'Mode Création' }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contenu du formulaire -->
+        <form [formGroup]="form" (ngSubmit)="submitForm()" class="p-8">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+
+            <!-- Nom -->
+            <div class="space-y-3">
+              <label for="nom" class="block text-sm font-semibold text-gray-700 flex items-center">
+                <svg class="w-4 h-4 mr-2 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path>
+                </svg>
+                Nom du produit *
+              </label>
+              <div class="relative">
+                <input
+                  type="text"
+                  id="nom"
+                  formControlName="nom"
+                  placeholder="Ex: Croissant au beurre, Pain de campagne..."
+                  [class]="isFieldInvalid('nom') ?
+                    'w-full px-4 py-3 pl-12 border-2 border-red-300 rounded-xl focus:outline-none focus:border-red-500 focus:ring-4 focus:ring-red-200 transition-all duration-300 bg-red-50' :
+                    'w-full px-4 py-3 pl-12 border-2 border-gray-300 rounded-xl focus:outline-none focus:border-amber-500 focus:ring-4 focus:ring-amber-200 transition-all duration-300'"
+                />
+                <svg class="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path>
+                </svg>
+              </div>
+              <div *ngIf="isFieldInvalid('nom')" class="flex items-center space-x-2 text-red-600 text-sm">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <span>{{ getFieldError('nom') }}</span>
+              </div>
+            </div>
+
+            <!-- Description -->
+            <div class="space-y-3">
+              <label for="description" class="block text-sm font-semibold text-gray-700 flex items-center">
+                <svg class="w-4 h-4 mr-2 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"></path>
+                </svg>
+                Description *
+              </label>
+              <div class="relative">
+                <textarea
+                  id="description"
+                  formControlName="description"
+                  rows="4"
+                  placeholder="Décrivez votre produit (ingrédients, texture, goût...)"
+                  [class]="isFieldInvalid('description') ?
+                    'w-full px-4 py-3 pl-12 border-2 border-red-300 rounded-xl focus:outline-none focus:border-red-500 focus:ring-4 focus:ring-red-200 transition-all duration-300 bg-red-50 resize-none' :
+                    'w-full px-4 py-3 pl-12 border-2 border-gray-300 rounded-xl focus:outline-none focus:border-amber-500 focus:ring-4 focus:ring-amber-200 transition-all duration-300 resize-none'"
+                ></textarea>
+                <svg class="absolute left-4 top-4 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"></path>
+                </svg>
+              </div>
+              <div *ngIf="isFieldInvalid('description')" class="flex items-center space-x-2 text-red-600 text-sm">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <span>{{ getFieldError('description') }}</span>
+              </div>
+            </div>
+
+            <!-- Prix -->
+            <div class="space-y-3">
+              <label for="prix" class="block text-sm font-semibold text-gray-700 flex items-center">
+                <svg class="w-4 h-4 mr-2 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                </svg>
+                Prix (FCFA) *
+              </label>
+              <div class="relative">
+                <input
+                  type="number"
+                  step="0.01"
+                  id="prix"
+                  formControlName="prix"
+                  placeholder="0.00"
+                  [class]="isFieldInvalid('prix') ?
+                    'w-full px-4 py-3 pl-12 pr-8 border-2 border-red-300 rounded-xl focus:outline-none focus:border-red-500 focus:ring-4 focus:ring-red-200 transition-all duration-300 bg-red-50' :
+                    'w-full px-4 py-3 pl-12 pr-8 border-2 border-gray-300 rounded-xl focus:outline-none focus:border-amber-500 focus:ring-4 focus:ring-amber-200 transition-all duration-300'"
+                />
+                <svg class="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                </svg>
+                <span class="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-500 font-medium">FCFA</span>
+              </div>
+              <div *ngIf="isFieldInvalid('prix')" class="flex items-center space-x-2 text-red-600 text-sm">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <span>{{ getFieldError('prix') }}</span>
+              </div>
+            </div>
+
+            <!-- Stock -->
+            <div class="space-y-3">
+              <label for="stock" class="block text-sm font-semibold text-gray-700 flex items-center">
+                <svg class="w-4 h-4 mr-2 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                </svg>
+                Quantité en stock *
+              </label>
+              <div class="relative">
+                <input
+                  type="number"
+                  id="stock"
+                  formControlName="stock"
+                  placeholder="0"
+                  min="0"
+                  [class]="isFieldInvalid('stock') ?
+                    'w-full px-4 py-3 pl-12 border-2 border-red-300 rounded-xl focus:outline-none focus:border-red-500 focus:ring-4 focus:ring-red-200 transition-all duration-300 bg-red-50' :
+                    'w-full px-4 py-3 pl-12 border-2 border-gray-300 rounded-xl focus:outline-none focus:border-amber-500 focus:ring-4 focus:ring-amber-200 transition-all duration-300'"
+                />
+                <svg class="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                </svg>
+              </div>
+              <div *ngIf="isFieldInvalid('stock')" class="flex items-center space-x-2 text-red-600 text-sm">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <span>{{ getFieldError('stock') }}</span>
+              </div>
+            </div>
+
+            <!-- Image -->
+            <div class="space-y-3">
+              <label for="image" class="block text-sm font-semibold text-gray-700 flex items-center">
+                <svg class="w-4 h-4 mr-2 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                </svg>
+                Photo du produit *
+              </label>
+              <div class="relative">
+                <input
+                  type="file"
+                  id="image"
+                  (change)="onFileSelected($event)"
+                  accept="image/*"
+                  class="w-full px-4 py-3 pl-12 border-2 border-gray-300 rounded-xl focus:outline-none focus:border-amber-500 focus:ring-4 focus:ring-amber-200 transition-all duration-300 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-amber-50 file:text-amber-700 hover:file:bg-amber-100"
+                />
+                <svg class="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                </svg>
+              </div>
+              <div *ngIf="previewUrl" class="mt-4">
+                <div class="relative inline-block">
+                  <img [src]="previewUrl" alt="Prévisualisation" class="h-40 w-40 object-cover rounded-2xl shadow-lg border-2 border-amber-200">
+                  <div class="absolute -top-2 -right-2 bg-green-500 text-white rounded-full p-1">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                  </div>
+                </div>
+                <p class="text-sm text-green-600 mt-2 font-medium">✓ Image chargée avec succès</p>
+              </div>
+            </div>
+
+            <!-- Allergènes -->
+            <div class="space-y-3">
+              <label for="allergenes" class="block text-sm font-semibold text-gray-700 flex items-center">
+                <svg class="w-4 h-4 mr-2 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+                </svg>
+                Allergènes
+              </label>
+              <div class="relative">
+                <input
+                  type="text"
+                  id="allergenes"
+                  formControlName="allergenes"
+                  placeholder="Ex: Gluten, Œufs, Lait, Fruits à coque..."
+                  class="w-full px-4 py-3 pl-12 border-2 border-gray-300 rounded-xl focus:outline-none focus:border-amber-500 focus:ring-4 focus:ring-amber-200 transition-all duration-300"
+                />
+                <svg class="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+                </svg>
+              </div>
+              <p class="text-xs text-gray-500">Séparez les allergènes par des virgules (optionnel)</p>
+            </div>
+
+            <!-- Catégorie -->
+            <div class="space-y-3">
+              <label for="categorieId" class="block text-sm font-semibold text-gray-700 flex items-center">
+                <svg class="w-4 h-4 mr-2 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                </svg>
+                Catégorie *
+              </label>
+              <div class="relative">
+                <select
+                  id="categorieId"
+                  formControlName="categorieId"
+                  [class]="isFieldInvalid('categorieId') ?
+                    'w-full px-4 py-3 pl-12 border-2 border-red-300 rounded-xl focus:outline-none focus:border-red-500 focus:ring-4 focus:ring-red-200 transition-all duration-300 bg-red-50' :
+                    'w-full px-4 py-3 pl-12 border-2 border-gray-300 rounded-xl focus:outline-none focus:border-amber-500 focus:ring-4 focus:ring-amber-200 transition-all duration-300'"
+                >
+                  <option value="">-- Sélectionnez une catégorie --</option>
+                  <option *ngFor="let cat of categories" [value]="cat.id">{{ cat.nom }}</option>
+                </select>
+                <svg class="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                </svg>
+              </div>
+              <div *ngIf="isFieldInvalid('categorieId')" class="flex items-center space-x-2 text-red-600 text-sm">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <span>{{ getFieldError('categorieId') }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Boutons d'action -->
+          <div class="flex flex-col sm:flex-row gap-4 mt-12 pt-8 border-t border-gray-200">
+            <button
+              type="submit"
+              [disabled]="isLoading"
+              class="flex-1 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 disabled:from-gray-400 disabled:to-gray-500 text-white font-semibold py-4 px-6 rounded-xl shadow-lg transition-all duration-300 transform hover:scale-105 hover:shadow-xl disabled:transform-none disabled:cursor-not-allowed flex items-center justify-center space-x-2"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+              </svg>
+              <span>{{ isEditMode ? 'Modifier le produit' : 'Créer le produit' }}</span>
+            </button>
+
+            <button
+              type="button"
+              (click)="cancel()"
+              [disabled]="isLoading"
+              class="flex-1 bg-gradient-to-r from-gray-500 to-gray-600 hover:from-gray-600 hover:to-gray-700 disabled:from-gray-400 disabled:to-gray-500 text-white font-semibold py-4 px-6 rounded-xl shadow-lg transition-all duration-300 transform hover:scale-105 hover:shadow-xl disabled:transform-none disabled:cursor-not-allowed flex items-center justify-center space-x-2"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+              </svg>
+              <span>Retour à la liste</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Note d'aide -->
+      <div class="mt-8 bg-amber-50 border border-amber-200 rounded-2xl p-6">
+        <div class="flex items-start space-x-3">
+          <svg class="w-6 h-6 text-amber-600 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+          <div>
+            <h3 class="text-amber-800 font-semibold mb-2">Conseils pour ajouter un produit :</h3>
+            <ul class="text-amber-700 text-sm space-y-1">
+              <li>• Utilisez des photos de haute qualité pour attirer les clients</li>
+              <li>• Rédigez une description appetissante et détaillée</li>
+              <li>• Indiquez clairement tous les allergènes présents</li>
+              <li>• Vérifiez le prix et le stock avant de valider</li>
+              <li>• Choisissez la bonne catégorie pour faciliter la navigation</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
